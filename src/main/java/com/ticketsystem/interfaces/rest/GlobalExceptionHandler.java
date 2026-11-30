@@ -1,6 +1,7 @@
 package com.ticketsystem.interfaces.rest;
 
 import com.ticketsystem.domain.exception.BusinessException;
+import com.ticketsystem.domain.exception.ResourceNotFoundException;
 import com.ticketsystem.domain.exception.UnauthenticatedException;
 import com.ticketsystem.domain.exception.ValidationFailureException;
 import com.ticketsystem.interfaces.rest.dto.ApiErrorResponse;
@@ -32,6 +33,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleBusiness(BusinessException exception) {
         return ResponseEntity.status(exception.status())
                 .body(ApiErrorResponse.of(exception.getMessage()));
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<MessageResponse> handleResourceNotFound(ResourceNotFoundException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new MessageResponse(exception.getMessage()));
     }
 
     @ExceptionHandler(UnauthenticatedException.class)

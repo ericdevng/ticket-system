@@ -34,7 +34,22 @@ public class DepartmentRepositoryAdapter implements DepartmentRepository {
     }
 
     @Override
+    public boolean existsByName(String name) {
+        return jpaRepository.existsByName(name);
+    }
+
+    @Override
+    public boolean existsByNameAndIdNot(String name, Long id) {
+        return jpaRepository.existsByNameAndIdNot(name, id);
+    }
+
+    @Override
     public Department save(Department department) {
         return DepartmentPersistenceMapper.toDomain(jpaRepository.save(DepartmentPersistenceMapper.toEntity(department)));
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        jpaRepository.deleteById(id);
     }
 }

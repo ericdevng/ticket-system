@@ -1,9 +1,12 @@
 package com.ticketsystem.config;
 
 import com.ticketsystem.application.service.AuthService;
+import com.ticketsystem.application.service.CategoryService;
 import com.ticketsystem.application.service.DepartmentService;
 import com.ticketsystem.domain.port.in.AuthUseCase;
-import com.ticketsystem.domain.port.in.DepartmentQueryUseCase;
+import com.ticketsystem.domain.port.in.CategoryUseCase;
+import com.ticketsystem.domain.port.in.DepartmentUseCase;
+import com.ticketsystem.domain.port.out.CategoryRepository;
 import com.ticketsystem.domain.port.out.DepartmentRepository;
 import com.ticketsystem.domain.port.out.PasswordHasher;
 import com.ticketsystem.domain.port.out.RevokedTokenRepository;
@@ -37,7 +40,16 @@ public class ApplicationConfig {
     }
 
     @Bean
-    public DepartmentQueryUseCase departmentQueryUseCase(DepartmentRepository departmentRepository) {
-        return new DepartmentService(departmentRepository);
+    public DepartmentUseCase departmentUseCase(
+            DepartmentRepository departmentRepository,
+            UserRepository userRepository,
+            Clock clock
+    ) {
+        return new DepartmentService(departmentRepository, userRepository, clock);
+    }
+
+    @Bean
+    public CategoryUseCase categoryUseCase(CategoryRepository categoryRepository, Clock clock) {
+        return new CategoryService(categoryRepository, clock);
     }
 }

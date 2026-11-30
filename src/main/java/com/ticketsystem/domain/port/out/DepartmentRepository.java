@@ -13,5 +13,11 @@ public interface DepartmentRepository {
 
     boolean existsById(Long id);
 
+    boolean existsByName(String name);
+
+    boolean existsByNameAndIdNot(String name, Long id);
+
     Department save(Department department);
+
+    void deleteById(Long id);
 }
