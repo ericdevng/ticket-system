@@ -4,13 +4,41 @@ Reescritura del backend del sistema de tickets en Java 17 + Spring Boot 4.2.0 co
 
 ## Estado
 
-Fase 0 completada: esqueleto Maven, estructura de paquetes hexagonal y documento de contrato legado. Los casos de uso se implementan por vertical slices (auth → tickets → resto).
+Fase 1 completada:
+
+- Autenticación JWT HS256: registro, login, `me`, logout con blacklist (`revoked_tokens`) y refresh.
+- Listado público de departamentos: `GET /api/v1/departments/list`.
+- Esquema completo del proyecto legado mediante Flyway y datos demo (`V1__schema.sql`, `V2__seed_demo.sql`).
+
+Pendiente: CRUD de catálogos, tickets, comentarios, historial, notificaciones/SSE y dashboard.
 
 ## Requisitos
 
 - JDK 17 o superior (`java -version`).
 - Maven no hace falta instalarlo: se usa el wrapper incluido (`mvnw`/`mvnw.cmd`).
-- Para fases posteriores: PostgreSQL y Redis (notificaciones/SSE).
+- PostgreSQL (probado con 18.4). Redis se necesitará en la fase de notificaciones/SSE.
+
+## Base de datos
+
+Por defecto la aplicación espera `ticketsystem_java` en `127.0.0.1:5432` con usuario `postgres`; los tests usan `ticketsystem_java_test`. Se pueden sobreescribir con variables de entorno:
+
+| Variable | Default |
+| --- | --- |
+| `DB_URL` | `jdbc:postgresql://127.0.0.1:5432/ticketsystem_java` |
+| `DB_USERNAME` | `postgres` |
+| `DB_PASSWORD` | `chonga` |
+| `JWT_SECRET` | secreto de desarrollo (cambiar en producción) |
+| `JWT_TTL` | `60` (minutos) |
+| `SERVER_PORT` | `8081` |
+
+Crear las bases antes del primer arranque (Flyway crea las tablas y los datos demo):
+
+```bash
+createdb -h 127.0.0.1 -U postgres ticketsystem_java
+createdb -h 127.0.0.1 -U postgres ticketsystem_java_test
+```
+
+Usuarios demo (contraseña `password`): `gerente@example.com`, `agente1@example.com`, `agente2@example.com`, `empleado1@example.com`.
 
 ## Arranque
 

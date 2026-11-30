@@ -2,9 +2,13 @@
 
 ## Stack y punto de entrada
 - Java 17 (target), Spring Boot 4.2.0, Maven Wrapper (`mvnw`/`mvnw.cmd`), packaging Jar, configuración en `src/main/resources/application.properties`.
-- Dependencias iniciales: `spring-boot-starter-webmvc` (el "Spring Web" de Boot 4) y Lombok.
+- Dependencias: `spring-boot-starter-webmvc`, validation, data-jpa, security, flyway y Lombok.
 - Arquitectura hexagonal por paquetes: `domain` ← `application` ← (`interfaces` / `infrastructure`). `domain` no importa Spring ni JPA; los adaptadores implementan los puertos `domain.port.out` y los controladores invocan `domain.port.in`.
-- Clase de arranque: `com.ticketsystem.TicketSystemJavaApplication`.
+- Clase de arranque: `com.ticketsystem.TicketSystemJavaApplication` (excluye `UserDetailsServiceAutoConfiguration` porque la autenticación es JWT propia).
+
+## Estado
+- Fase 1 completada: auth JWT (register/login/me/logout/refresh con blacklist en `revoked_tokens`) y `GET /api/v1/departments/list`.
+- Siguiente: CRUD de catálogos, tickets, comentarios, historial, notificaciones/SSE y dashboard.
 
 ## Comandos
 - Build: `mvnw.cmd -DskipTests package` (POSIX: `./mvnw -DskipTests package`).
@@ -18,6 +22,7 @@
 - `infrastructure/persistence|security|messaging`: adaptadores de salida (JPA, JWT, Redis/SSE).
 - `interfaces/rest`: controladores, DTOs, validación y manejo global de errores.
 - `config`: cableado de Spring.
+- `src/main/resources/db/migration`: Flyway es la fuente de verdad del esquema (`ddl-auto=none`). Nunca editar una migración ya aplicada: crear una nueva.
 
 ## Proyecto legado
 - La implementación Laravel 12 + Vue 3 original sigue intacta en `C:\apache\htdocs\ticket-system` y en el tag `v1-laravel-final`.
@@ -29,3 +34,4 @@
 - Respuestas con el envelope `{success, message, data}` y `meta` en listados paginados.
 - Errores de negocio con código 422/403 y mensajes idénticos a los del contrato legado.
 - Autenticación JWT (HS256) con guard equivalente a `auth:api`; el stream SSE acepta el token por query string porque `EventSource` no permite cabeceras.
+- Las columnas `timestamp` guardan hora UTC "de pared" (igual que Eloquent con `app.timezone=UTC`). No fijar `hibernate.jdbc.time_zone` con campos `LocalDateTime`: provoca dobles conversiones. Usar `PersistenceTimestamps` para mapear `Instant` ↔ `LocalDateTime`, y truncar a segundos porque las columnas son `TIMESTAMP(0)`.
