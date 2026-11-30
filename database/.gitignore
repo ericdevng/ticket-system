@@ -1,6 +1,0 @@
-*.sqlite*
-vendor/
-node_modules/
-.env/
-storage/framework/views/
-.agents/

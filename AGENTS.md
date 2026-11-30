@@ -1,30 +1,31 @@
 # AGENTS.md
 
-## Stack and entrypoints
-- Laravel 12 / PHP 8.2 JSON API + Vue 3 SPA built by Vite. Business rules live in `app/Services/*Service.php`; controllers stay thin.
-- API is `routes/api.php` under `/api/v1`: `auth/register`, `auth/login`, `departments/list` are public; everything else uses JWT guard `auth:api`. `routes/web.php` is a catch-all serving the SPA.
-- Responses go through `App\Support\ApiResponse` (`success`, `message`, `data`; paginated adds `meta`). Throw `BusinessRuleException` for domain errors — `bootstrap/app.php` renders it in that shape. Tests assert on `data.*`.
-- Frontend: `resources/js/app.js` bootstraps Vue/Pinia/PrimeVue; `resources/js/lib/api.js` sets baseURL `/api/v1`; `resources/js/lib/sse.js` handles the stream endpoint.
+## Stack y punto de entrada
+- Java 17 (target), Spring Boot 4.2.0, Maven Wrapper (`mvnw`/`mvnw.cmd`), packaging Jar, configuración en `src/main/resources/application.properties`.
+- Dependencias iniciales: `spring-boot-starter-webmvc` (el "Spring Web" de Boot 4) y Lombok.
+- Arquitectura hexagonal por paquetes: `domain` ← `application` ← (`interfaces` / `infrastructure`). `domain` no importa Spring ni JPA; los adaptadores implementan los puertos `domain.port.out` y los controladores invocan `domain.port.in`.
+- Clase de arranque: `com.ticketsystem.TicketSystemJavaApplication`.
 
-## Commands
-- `composer setup` — install, `.env`, key:generate, migrate, npm install/build. It does **not** seed; run `php artisan migrate --seed` for demo data.
-- `composer dev` — server + queue worker (`queue:listen --tries=1 --timeout=0`) + Pail + Vite concurrently. A queue worker is required for notifications outside tests.
-- `composer test` — runs `artisan config:clear` then `artisan test`. Do not skip the clear: `phpunit.xml` env overrides (especially the test DB) are ignored when config is cached.
-- Focused runs: `php artisan test --filter=AuthTest` or `php artisan test tests/Feature/TicketWorkflowTest.php`. Formatter is `vendor/bin/pint` (no composer script).
-- Docker (`README.Docker.md`): `docker compose up --build -d` → http://localhost:8080; `docker compose exec app php artisan migrate --seed` on first run. Images install with `--no-dev`, so PHPUnit is unavailable in containers — run tests on the host. The entrypoint caches config/routes/views when `APP_ENV=production`; clear caches after env changes.
+## Comandos
+- Build: `mvnw.cmd -DskipTests package` (POSIX: `./mvnw -DskipTests package`).
+- Ejecutar: `mvnw.cmd spring-boot:run` → http://localhost:8081. El puerto se cambia con `SERVER_PORT`.
+- Tests: `mvnw.cmd test`.
+- El `pom.xml` fija `java.version=17`, así que un JDK más nuevo compila con `--release 17`.
 
-## Tests and databases
-- `phpunit.xml` hardcodes PostgreSQL `ticketsystem_test` on 127.0.0.1:5432 (credentials there) and `QUEUE_CONNECTION=sync`. Create that database before testing. `.env.example` defaults to sqlite; local `.env` uses `pgsql` database `ticketsystem` with Redis queue/cache — none of these match the test DB.
-- Feature tests extend `Tests\ApiTestCase`: `RefreshDatabase`, auto-created Department/Category, and helpers `createUser($role, $overrides)`, `createTicket($creator, $overrides)`, `api($method, $uri, $user, $data)`.
-- `api()` authenticates via `actingAs($user, 'api')`, bypassing JWT parsing; issue real tokens only when testing JWT behavior.
-- Notification tests use `Notification::fake()` because the sync queue would otherwise send mail; assert with `Notification::assertSentTo(...)`.
+## Estructura
+- `domain/model`, `domain/event`, `domain/exception`, `domain/port/in`, `domain/port/out`: núcleo puro.
+- `application/service`, `application/handler`: casos de uso y reacción a eventos de dominio.
+- `infrastructure/persistence|security|messaging`: adaptadores de salida (JPA, JWT, Redis/SSE).
+- `interfaces/rest`: controladores, DTOs, validación y manejo global de errores.
+- `config`: cableado de Spring.
 
-## Realtime notifications
-- Flow: `DatabaseNotification` created → `NotificationObserver` fires `NotificationCreated` → `PublishNotificationToRedis` publishes to channel `user.{id}` → `GET /api/v1/stream` SSE subscribes. Redis must be running; tests avoid it via `Notification::fake()`.
-- The SSE client uses Predis-specific `pubSub()`, so keep `REDIS_CLIENT=predis` — phpredis will not work here.
+## Proyecto legado
+- La implementación Laravel 12 + Vue 3 original sigue intacta en `C:\apache\htdocs\ticket-system` y en el tag `v1-laravel-final`.
+- `docs/legacy-contract.md` resume endpoints, envelope, reglas de negocio, notificaciones y comportamientos a preservar. Consúltalo antes de implementar un caso de uso.
+- La migración es backend-only: la SPA Vue consume la misma API en `/api/v1` y debe seguir funcionando sin cambios.
 
-## Domain conventions
-- Roles are `User::ROLE_EMPLOYEE|AGENT|MANAGER`; ticket statuses/priorities are constants on `Ticket`. `tests/Unit/RoleAndConstantTest.php` asserts exact values — update it when changing them.
-- Ticket workflow rules are in `TicketService`: only managers assign/update/close/reopen, only the creator confirms resolution, close requires `finished` + confirmed, and agent status transitions are restricted. Read it before changing ticket behavior.
-- Demo seed users (password `password`): `gerente@example.com`, `agente1@example.com`, `empleado1@example.com`.
-- Comments and UI strings are largely Spanish; match surrounding style.
+## Convenciones
+- Identificadores y código en inglés; mensajes de API y textos de usuario en español, igual que el proyecto original.
+- Respuestas con el envelope `{success, message, data}` y `meta` en listados paginados.
+- Errores de negocio con código 422/403 y mensajes idénticos a los del contrato legado.
+- Autenticación JWT (HS256) con guard equivalente a `auth:api`; el stream SSE acepta el token por query string porque `EventSource` no permite cabeceras.
