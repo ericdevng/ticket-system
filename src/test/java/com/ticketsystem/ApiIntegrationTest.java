@@ -1,10 +1,15 @@
 package com.ticketsystem;
 
+import com.ticketsystem.domain.model.Category;
 import com.ticketsystem.domain.model.Department;
 import com.ticketsystem.domain.model.Role;
+import com.ticketsystem.domain.model.Ticket;
+import com.ticketsystem.domain.model.TicketStatus;
 import com.ticketsystem.domain.model.User;
+import com.ticketsystem.domain.port.out.CategoryRepository;
 import com.ticketsystem.domain.port.out.DepartmentRepository;
 import com.ticketsystem.domain.port.out.PasswordHasher;
+import com.ticketsystem.domain.port.out.TicketRepository;
 import com.ticketsystem.domain.port.out.UserRepository;
 import com.ticketsystem.interfaces.rest.dto.LoginRequest;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,6 +50,12 @@ abstract class ApiIntegrationTest {
     protected DepartmentRepository departmentRepository;
 
     @Autowired
+    protected CategoryRepository categoryRepository;
+
+    @Autowired
+    protected TicketRepository ticketRepository;
+
+    @Autowired
     protected PasswordHasher passwordHasher;
 
     protected Department department;
@@ -66,11 +77,18 @@ abstract class ApiIntegrationTest {
     }
 
     protected User createUser(Role role) {
+        return createUser(role, "Test User", "user-" + UUID.randomUUID() + "@example.com");
+    }
+
+    protected User createUser(Role role, String email) {
+        return createUser(role, "Test User", email);
+    }
+
+    protected User createUser(Role role, String name, String email) {
         Instant now = Instant.now();
-        String email = "user-" + UUID.randomUUID() + "@example.com";
         return userRepository.save(new User(
                 null,
-                "Test User",
+                name,
                 email,
                 passwordHasher.hash("password"),
                 role,
@@ -81,15 +99,30 @@ abstract class ApiIntegrationTest {
         ));
     }
 
-    protected User createUser(Role role, String email) {
+    protected Category createCategory(String name) {
         Instant now = Instant.now();
-        return userRepository.save(new User(
+        return categoryRepository.save(new Category(null, name, now, now));
+    }
+
+    protected Ticket createTicket(
+            User creator,
+            Category category,
+            TicketStatus status,
+            Long assignedAgentId
+    ) {
+        Instant now = Instant.now();
+        return ticketRepository.save(new Ticket(
                 null,
-                "Test User",
-                email,
-                passwordHasher.hash("password"),
-                role,
+                creator.id(),
                 department.id(),
+                category.id(),
+                assignedAgentId,
+                "Ticket de prueba",
+                "Descripción de prueba",
+                Ticket.PRIORITY_LOW,
+                status,
+                null,
+                null,
                 null,
                 now,
                 now

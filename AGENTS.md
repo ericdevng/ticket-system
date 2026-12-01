@@ -9,7 +9,8 @@
 ## Estado
 - Fase 1 completada: auth JWT (register/login/me/logout/refresh con blacklist en `revoked_tokens`) y `GET /api/v1/departments/list`.
 - Fase 2 completada: CRUD de `departments` y `categories` (`GET/POST/PUT/PATCH/DELETE`), validación en español, 403 para no gerentes, 422 por nombre duplicado o borrado con dependencias y 404 para ids inexistentes.
-- Siguiente: tickets, comentarios, historial, notificaciones/SSE y dashboard.
+- Fase 3 completada: tickets CRUD/workflow (`/api/v1/tickets`), historial (`/tickets/{id}/history`), persistencia de notificaciones en `notifications` con payload/tipos legacy, y `GET /api/v1/agents`.
+- Siguiente: comentarios, endpoints de notificaciones/SSE y dashboard.
 
 ## Comandos
 - Build: `mvnw.cmd -DskipTests package` (POSIX: `./mvnw -DskipTests package`).

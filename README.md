@@ -4,13 +4,14 @@ Reescritura del backend del sistema de tickets en Java 17 + Spring Boot 4.2.0 co
 
 ## Estado
 
-Fase 2 completada:
+Fase 3 completada:
 
 - Fase 1: autenticación JWT HS256 (registro, login, `me`, logout con blacklist en `revoked_tokens` y refresh) y listado público de departamentos `GET /api/v1/departments/list`.
 - Fase 2: CRUD completo de catálogos para `departments` y `categories`, con validación en español, permisos de gerente y borrado condicionado por dependencias.
+- Fase 3: tickets (listar/crear/ver/editar), asignación, aceptación, cambio de estado, confirmación, cierre, reapertura, historial (`GET /tickets/{id}/history`), persistencia de notificaciones en tabla `notifications` y `GET /api/v1/agents`.
 - Esquema completo del proyecto legado mediante Flyway y datos demo (`V1__schema.sql`, `V2__seed_demo.sql`).
 
-Pendiente: tickets, comentarios, historial, notificaciones/SSE y dashboard.
+Pendiente: comentarios, endpoints de notificaciones/SSE y dashboard.
 
 ## Requisitos
 

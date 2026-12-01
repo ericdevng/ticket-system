@@ -1,6 +1,7 @@
 package com.ticketsystem.infrastructure.persistence;
 
 import com.ticketsystem.domain.model.Role;
+import com.ticketsystem.domain.model.TicketUserSummary;
 import com.ticketsystem.domain.model.User;
 
 final class UserPersistenceMapper {
@@ -8,9 +9,17 @@ final class UserPersistenceMapper {
     private UserPersistenceMapper() {
     }
 
+    static TicketUserSummary toSummary(UserEntity entity) {
+        return new TicketUserSummary(
+                entity.getId(),
+                entity.getName(),
+                entity.getEmail(),
+                roleOf(entity)
+        );
+    }
+
     static User toDomain(UserEntity entity) {
-        Role role = Role.fromCode(entity.getRole())
-                .orElseThrow(() -> new IllegalStateException("Rol desconocido en base de datos: " + entity.getRole()));
+        Role role = roleOf(entity);
         return new User(
                 entity.getId(),
                 entity.getName(),
@@ -36,5 +45,10 @@ final class UserPersistenceMapper {
         entity.setCreatedAt(PersistenceTimestamps.toDatabase(user.createdAt()));
         entity.setUpdatedAt(PersistenceTimestamps.toDatabase(user.updatedAt()));
         return entity;
+    }
+
+    private static Role roleOf(UserEntity entity) {
+        return Role.fromCode(entity.getRole())
+                .orElseThrow(() -> new IllegalStateException("Rol desconocido en base de datos: " + entity.getRole()));
     }
 }

@@ -29,6 +29,11 @@ public class CategoryRepositoryAdapter implements CategoryRepository {
     }
 
     @Override
+    public boolean existsById(Long id) {
+        return jpaRepository.existsById(id);
+    }
+
+    @Override
     public boolean existsByName(String name) {
         return jpaRepository.existsByName(name);
     }

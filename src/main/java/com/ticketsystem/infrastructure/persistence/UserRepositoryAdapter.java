@@ -1,9 +1,11 @@
 package com.ticketsystem.infrastructure.persistence;
 
+import com.ticketsystem.domain.model.Role;
 import com.ticketsystem.domain.model.User;
 import com.ticketsystem.domain.port.out.UserRepository;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -18,6 +20,18 @@ public class UserRepositoryAdapter implements UserRepository {
     @Override
     public Optional<User> findById(Long id) {
         return jpaRepository.findById(id).map(UserPersistenceMapper::toDomain);
+    }
+
+    @Override
+    public boolean existsById(Long id) {
+        return jpaRepository.existsById(id);
+    }
+
+    @Override
+    public List<User> findAllByRoleOrderByName(Role role) {
+        return jpaRepository.findAllByRoleOrderByNameAsc(role.code()).stream()
+                .map(UserPersistenceMapper::toDomain)
+                .toList();
     }
 
     @Override
